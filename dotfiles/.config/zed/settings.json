@@ -15,6 +15,12 @@
     "font_family": "Liberation Mono"
   },
   "disable_ai": true,
+  "agent": {
+    "threads_sidebar": {
+      "auto_open": false
+    }
+  },
+  "cli_default_open_behavior": "existing_window",
   // Apps launched from rofi don't inherit a devshell, so Zed loads each project's .envrc itself
   "load_direnv": "direct",
   "telemetry": {
@@ -33,6 +39,9 @@
     }
   },
   "base_keymap": "VSCode",
+  "auto_install_extensions": {
+    "hackatime": true
+  },
   "ui_font_size": 16,
   "buffer_font_size": 15,
   "theme": {
