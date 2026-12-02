@@ -31,15 +31,13 @@
     ../../modules/default.nix
 
     ../../vars.nix
+    ./vars.nix
     ../../unfree.nix
 
     ../../lints.nix
 
     ./disko/1ssd_ext4_400gb.nix
   ];
-
-  vars.mainUser = "alex";
-  vars.lanInterface = "lan";
 
   hyprland.enable = true;
   #  waybar.enable = true; # TODO make this an option in modules/waybar.nix

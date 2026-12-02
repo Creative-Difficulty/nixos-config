@@ -1,11 +1,13 @@
 { pkgs, ... }:
 {
-  home.packages = [
-    pkgs.direnv
-    pkgs.nix-direnv
-  ];
+  programs.direnv = {
+    enable = true;
+    enableBashIntegration = true;
+    # Only takes effect where programs.zsh is enabled (darwin)
+    enableZshIntegration = true;
+    # dotfiles/.config/direnv/direnvrc sources nix-direnv from the profile itself
+    nix-direnv.enable = false;
+  };
 
-  home.file.".bashrc".text = ''
-    eval "$(direnv hook bash)"
-  '';
+  home.packages = [ pkgs.nix-direnv ];
 }
