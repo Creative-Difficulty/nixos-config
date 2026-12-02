@@ -1,3 +1,4 @@
 [global]
+# Silence direnv: no "loading"/"export +FOO ..." lines. Errors still print.
 hide_env_diff = true
 log_format = "-"
