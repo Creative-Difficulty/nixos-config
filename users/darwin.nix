@@ -19,8 +19,6 @@
     home.file = {
       # Without XDG_CONFIG_HOME, lazygit on macOS reads its config from Application Support
       "Library/Application Support/lazygit/config.yml".source = ../dotfiles/.config/lazygit/config.yml;
-    }
-    // lib.optionalAttrs (builtins.pathExists ../dotfiles/.aerospace.toml) {
       ".aerospace.toml".source = ../dotfiles/.aerospace.toml;
     };
   };
