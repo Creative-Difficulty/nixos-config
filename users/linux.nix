@@ -42,6 +42,13 @@
       ".local/share/applications/zen-link.desktop".source =
         ../dotfiles/linux/.local/share/applications/zen-link.desktop;
 
+      ".config/zen/default/user.js".source =
+        pkgs.replaceVars ../dotfiles/common/.config/zen/default/user.js
+          {
+            # Firefox only decodes video on the GPU for drivers it has validated; the desktop's needs that check skipped
+            force_hardware_decoding = "true";
+          };
+
       # Out of store so Slick can write its own settings back into the repo
       ".config/slick/slick/settings.json".source =
         config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/linux/.config/slick/slick/settings.json";

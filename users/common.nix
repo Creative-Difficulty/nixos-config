@@ -130,6 +130,8 @@ in
                   !builtins.elem path [
                     (toString ../dotfiles/common/.config/zed/settings.json)
                     (toString ../dotfiles/linux/.config/slick/slick/settings.json)
+                    # Template, filled in where users/linux.nix and users/darwin.nix link it
+                    (toString ../dotfiles/common/.config/zen/default/user.js)
                   ];
               }
             )

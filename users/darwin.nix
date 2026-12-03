@@ -21,6 +21,21 @@
       "Library/Application Support/lazygit/config.yml".source =
         ../dotfiles/common/.config/lazygit/config.yml;
       ".aerospace.toml".source = ../dotfiles/darwin/.aerospace.toml;
+
+      # Zen on macOS keeps its profiles here instead of ~/.config/zen
+      "Library/Application Support/Zen/profiles.ini".source = ../dotfiles/common/.config/zen/profiles.ini;
+      "Library/Application Support/Zen/default/user.js".source =
+        pkgs.replaceVars ../dotfiles/common/.config/zen/default/user.js
+          {
+            # Firefox's default; only the Linux desktop's driver needs the check skipped
+            force_hardware_decoding = "false";
+          };
     };
+
+    # On macOS, Firefox-based browsers read policies from their defaults domain, not from policies.json
+    targets.darwin.defaults."app.zen-browser.zen" = {
+      EnterprisePoliciesEnabled = true;
+    }
+    // (builtins.fromJSON (builtins.readFile ../dotfiles/common/.config/zen/policies.json)).policies;
   };
 }
