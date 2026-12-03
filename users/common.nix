@@ -191,7 +191,32 @@ in
     gh
     git-lfs
     tmux
-    nixd
+
+    # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
+    # Leave the editors' nixd settings unset, they would replace these.
+    # nixd only starts option completion at launch for --nixos-options-expr (--config doesn't), so the
+    # Home Manager options are merged into that one set.
+    (
+      let
+        flake = ''(builtins.getFlake "${config.vars.flakeDirectory}")'';
+        homeOptions = ''${flake}.homeConfigurations."${config.vars.mainUser}@${config.vars.hostName}".options'';
+        options =
+          if pkgs.stdenv.hostPlatform.isLinux then
+            "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${flake}.nixosConfigurations.${config.vars.hostName}.options ${homeOptions}"
+          else
+            homeOptions;
+      in
+      pkgs.symlinkJoin {
+        inherit (pkgs.nixd) name meta;
+        paths = [ pkgs.nixd ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/nixd \
+            --add-flag ${lib.escapeShellArg "--nixpkgs-expr=import ${flake}.inputs.nixpkgs { }"} \
+            --add-flag ${lib.escapeShellArg "--nixos-options-expr=${options}"}
+        '';
+      }
+    )
     jq # used by the Claude Code status line script
     cloc
     erdtree

@@ -8,6 +8,11 @@
       type = lib.types.str;
     };
 
+    hostName = lib.mkOption {
+      description = "Host name of the machine; homeConfigurations are named \"<mainUser>@<hostName>\"";
+      type = lib.types.str;
+    };
+
     mainUserUid = lib.mkOption {
       description = "Uid of the main user of the system";
       type = lib.types.int;
