@@ -5,7 +5,7 @@
     enableBashIntegration = true;
     # Only takes effect where programs.zsh is enabled (darwin)
     enableZshIntegration = true;
-    # dotfiles/.config/direnv/direnvrc sources nix-direnv from the profile itself
+    # dotfiles/common/.config/direnv/direnvrc sources nix-direnv from the profile itself
     nix-direnv.enable = false;
   };
 

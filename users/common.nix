@@ -8,21 +8,7 @@
   ...
 }:
 let
-  inherit (pkgs.stdenv.hostPlatform) isLinux;
-
-  # Linux desktop configs in dotfiles/.config that are only linked on Linux
-  linuxOnlyConfig = [
-    "eww"
-    "hypr"
-    "kdeglobals"
-    "kservicemenurc"
-    "mimeapps.list"
-    "rofi"
-    "satty"
-    "slick"
-    "sunshine"
-    "zen"
-  ];
+  platform = if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
 in
 {
   imports = [
@@ -51,7 +37,7 @@ in
     enable = true;
     # bashrcExtra comes before HM's "interactive only" return, like the old hand-linked .bashrc,
     # so non-interactive shells (e.g. `ssh host cmd`) still get the session variables
-    bashrcExtra = builtins.readFile ../dotfiles/.bashrc;
+    bashrcExtra = builtins.readFile ../dotfiles/common/.bashrc;
   };
 
   programs.ghostty = {
@@ -121,33 +107,45 @@ in
     };
 
   home.file = {
-    ".ssh/config".source = pkgs.replaceVars ../dotfiles/.ssh/config {
+    ".ssh/config".source = pkgs.replaceVars ../dotfiles/common/.ssh/config {
       github_key = "${config.age.secrets.alex_github_ssh_key.path}";
     };
 
-    ".gitconfig".source = ../dotfiles/.gitconfig;
+    ".gitconfig".source = ../dotfiles/common/.gitconfig;
 
-    ".claude/CLAUDE.md".source = ../dotfiles/.claude/CLAUDE.md;
+    ".claude/CLAUDE.md".source = ../dotfiles/common/.claude/CLAUDE.md;
 
+    # dotfiles/common/.config merged with dotfiles/<platform>/.config
     ".config/" = {
-      source = lib.cleanSourceWith {
-        src = ../dotfiles/.config;
-        filter =
-          path: _:
-          !builtins.elem path (
-            [
-              (toString ../dotfiles/.config/zed/settings.json)
-              (toString ../dotfiles/.config/slick/slick/settings.json)
-            ]
-            ++ lib.optionals (!isLinux) (map (name: toString ../dotfiles/.config + "/${name}") linuxOnlyConfig)
-          );
+      source = pkgs.symlinkJoin {
+        name = "dotfiles-config";
+        paths =
+          map
+            (
+              src:
+              lib.cleanSourceWith {
+                inherit src;
+                filter =
+                  path: _:
+                  !builtins.elem path [
+                    (toString ../dotfiles/common/.config/zed/settings.json)
+                    (toString ../dotfiles/linux/.config/slick/slick/settings.json)
+                  ];
+              }
+            )
+            (
+              lib.filter builtins.pathExists [
+                ../dotfiles/common/.config
+                (../dotfiles + "/${platform}/.config")
+              ]
+            );
       };
       recursive = true;
     };
 
     # Out of store so Zed can write its own settings back into the repo
     ".config/zed/settings.json".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/.config/zed/settings.json";
+      config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/common/.config/zed/settings.json";
   };
 
   # Shared by bash and zsh; HM writes them into each enabled shell's config
