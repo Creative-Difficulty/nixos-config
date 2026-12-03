@@ -31,15 +31,13 @@
     ../../modules/default.nix
 
     ../../vars.nix
+    ./vars.nix
     ../../unfree.nix
 
     ../../lints.nix
 
     ./disko/1ssd_ext4_400gb.nix
   ];
-
-  vars.mainUser = "alex";
-  vars.lanInterface = "lan";
 
   hyprland.enable = true;
   #  waybar.enable = true; # TODO make this an option in modules/waybar.nix
@@ -128,7 +126,7 @@
     # Keep the user manager (and with it user services like tmux) running without any login session,
     # e.g. after quitting Hyprland or when only connected via SSH
     linger = true;
-    openssh.authorizedKeys.keyFiles = [ ../../dotfiles/.ssh/authorized_keys ];
+    openssh.authorizedKeys.keyFiles = [ ../../dotfiles/linux/.ssh/authorized_keys ];
     # packages = with pkgs; [];
   };
 

@@ -1,0 +1,9 @@
+[user]
+email = 80907917+Creative-Difficulty@users.noreply.github.com
+name = Alexander Leschanz
+# What `git lfs install` writes; it can't write here itself because this file is a read-only link
+[filter "lfs"]
+clean = git-lfs clean -- %f
+smudge = git-lfs smudge -- %f
+process = git-lfs filter-process
+required = true
