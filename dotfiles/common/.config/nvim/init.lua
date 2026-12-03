@@ -118,3 +118,6 @@ require('render-markdown').setup {
   anti_conceal = { enabled = false }, -- Keep the cursor line rendered, not raw Markdown.
   win_options = { concealcursor = { rendered = 'nc' } },
 }
+
+-- Options and nixpkgs come from the nixd wrapper in users/common.nix; settings here would replace them
+vim.lsp.enable('nixd')

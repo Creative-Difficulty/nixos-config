@@ -10,16 +10,17 @@
     programs.zsh = {
       enable = true;
       package = null;
-      profileExtra = builtins.readFile ../dotfiles/.zprofile;
-      initContent = builtins.readFile ../dotfiles/.zshrc;
+      profileExtra = builtins.readFile ../dotfiles/darwin/.zprofile;
+      initContent = builtins.readFile ../dotfiles/darwin/.zshrc;
     };
 
     programs.ghostty.enableZshIntegration = true;
 
     home.file = {
       # Without XDG_CONFIG_HOME, lazygit on macOS reads its config from Application Support
-      "Library/Application Support/lazygit/config.yml".source = ../dotfiles/.config/lazygit/config.yml;
-      ".aerospace.toml".source = ../dotfiles/.aerospace.toml;
+      "Library/Application Support/lazygit/config.yml".source =
+        ../dotfiles/common/.config/lazygit/config.yml;
+      ".aerospace.toml".source = ../dotfiles/darwin/.aerospace.toml;
     };
   };
 }

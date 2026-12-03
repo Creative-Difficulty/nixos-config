@@ -40,11 +40,11 @@
 
     home.file = {
       ".local/share/applications/zen-link.desktop".source =
-        ../dotfiles/.local/share/applications/zen-link.desktop;
+        ../dotfiles/linux/.local/share/applications/zen-link.desktop;
 
       # Out of store so Slick can write its own settings back into the repo
       ".config/slick/slick/settings.json".source =
-        config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/.config/slick/slick/settings.json";
+        config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/linux/.config/slick/slick/settings.json";
     };
 
     home.packages = with pkgs; [
@@ -112,7 +112,7 @@
       # Zen only reads policies from its install folder, so they can't be a plain dotfile
       (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
         extraPolicies =
-          (builtins.fromJSON (builtins.readFile ../dotfiles/.config/zen/policies.json)).policies;
+          (builtins.fromJSON (builtins.readFile ../dotfiles/common/.config/zen/policies.json)).policies;
       })
 
       qimgv
