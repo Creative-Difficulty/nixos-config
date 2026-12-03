@@ -195,14 +195,18 @@ in
     # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
     # Leave the editors' nixd settings unset, they would replace these.
     # nixd only starts option completion at launch for --nixos-options-expr (--config doesn't), so the
-    # Home Manager options are merged into that one set.
+    # Home Manager options are merged into that one set. Each machine has its own system, so the configs
+    # are picked by it.
     (
       let
         flake = ''(builtins.getFlake "${config.vars.flakeDirectory}")'';
-        homeOptions = ''${flake}.homeConfigurations."${config.vars.mainUser}@${config.vars.hostName}".options'';
+        forThisSystem =
+          outputs:
+          ''(builtins.head (builtins.filter (c: c.pkgs.stdenv.hostPlatform.system == "${pkgs.stdenv.hostPlatform.system}") (builtins.attrValues ${flake}.${outputs})))'';
+        homeOptions = "${forThisSystem "homeConfigurations"}.options";
         options =
           if pkgs.stdenv.hostPlatform.isLinux then
-            "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${flake}.nixosConfigurations.${config.vars.hostName}.options ${homeOptions}"
+            "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${forThisSystem "nixosConfigurations"}.options ${homeOptions}"
           else
             homeOptions;
       in

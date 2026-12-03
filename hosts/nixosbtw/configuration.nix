@@ -96,7 +96,7 @@
     "pcie_port_pm=off"
   ];
 
-  networking.hostName = config.vars.hostName;
+  networking.hostName = "nixosbtw";
 
   # The PCI-path name (enp3s0, enp4s0) shifts when PCIe devices change
   systemd.network.links."10-lan" = {
