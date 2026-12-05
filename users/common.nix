@@ -29,14 +29,6 @@
     enable = false;
   };
 
-  # Generates ~/.profile (sourced by greetd before the session starts), ~/.bash_profile and ~/.bashrc
-  programs.bash = {
-    enable = true;
-    # bashrcExtra comes before HM's "interactive only" return, like the old hand-linked .bashrc,
-    # so non-interactive shells (e.g. `ssh host cmd`) still get the session variables
-    bashrcExtra = builtins.readFile ../dotfiles/common/.bashrc;
-  };
-
   programs.ghostty = {
     enable = true;
     package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;

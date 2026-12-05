@@ -12,8 +12,15 @@
     "obsidian"
   ];
 
-  # NixOS already provides bash as the login shell; HM only writes its dotfiles
-  programs.bash.package = null;
+  # Generates ~/.profile (sourced by greetd before the session starts), ~/.bash_profile and ~/.bashrc
+  programs.bash = {
+    enable = true;
+    # NixOS already provides bash as the login shell; HM only writes its dotfiles
+    package = null;
+    # bashrcExtra comes before HM's "interactive only" return, like the old hand-linked .bashrc,
+    # so non-interactive shells (e.g. `ssh host cmd`) still get the session variables
+    bashrcExtra = builtins.readFile ../dotfiles/linux/.bashrc;
+  };
 
   # Ghostty daemon (?) for faster window launches
   programs.ghostty.systemd.enable = true;
