@@ -12,7 +12,7 @@ Notes from sessions with Claude Code about decisions that aren't obvious from th
   - `0`: use hardware cursors if possible
   - `1`: never use hardware cursors (what the old env var meant)
   - `2`: auto, which disables them when tearing (**default**)
-- **It is intentionally not set** in `dotfiles/.config/hypr/hyprland.lua`. The old env var was already ignored, so the system has been running on the default `2` all along, and the cursor works fine on nouveau. Setting `1` would change behavior: software cursor, slightly more overhead and possible lag.
+- **It is intentionally not set** in `dotfiles/linux/.config/hypr/hyprland.lua`. The old env var was already ignored, so the system has been running on the default `2` all along, and the cursor works fine on nouveau. Setting `1` would change behavior: software cursor, slightly more overhead and possible lag.
 - **When to set it:** if the cursor becomes invisible or glitchy, e.g. after switching to the proprietary NVIDIA driver, set `no_hardware_cursors = 1` in the `cursor` section of `hyprland.lua`.
 
 Sources:

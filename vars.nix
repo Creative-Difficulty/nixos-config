@@ -1,15 +1,15 @@
+# Per-host values are set in hosts/<host>/vars.nix, which both the NixOS configuration and the host's
+# Home Manager configuration import. The defaults below only derive values from those.
 { lib, config, ... }:
 {
   options.vars = {
     mainUser = lib.mkOption {
       description = "Name of the main user of the system";
-      default = "alex";
       type = lib.types.str;
     };
 
     mainUserUid = lib.mkOption {
       description = "Uid of the main user of the system";
-      default = 12306;
       type = lib.types.int;
     };
 
@@ -19,21 +19,22 @@
       type = lib.types.path;
     };
 
-    masterAgeDecryptionKeyPath = lib.mkOption {
-      description = "SSH and other keys directory of the main user of the system";
-      default = "${config.vars.homeDirectory}/keys/${config.vars.mainUser}_secrets_1";
+    flakeDirectory = lib.mkOption {
+      description = "Where this repository is cloned on the host";
+      default = "${config.vars.homeDirectory}/nixos-config";
       type = lib.types.path;
+    };
+
+    masterAgeDecryptionKeyPath = lib.mkOption {
+      description = "Age identity of the main user that decrypts the agenix secrets. null if the host has none yet, which disables the secrets there.";
+      default = "${config.vars.homeDirectory}/keys/${config.vars.mainUser}_secrets_1";
+      type = lib.types.nullOr lib.types.path;
     };
 
     lanInterface = lib.mkOption {
       description = "Network interface of the home LAN, the only one firewall ports are opened on";
       type = lib.types.str;
     };
-
-    # hostname = lib.mkOption {
-    #   description = "The hostname for the system";
-    #   default = "default-hostname";
-    # };
 
     # timeZone = lib.mkOption {
     #   description = "The time zone for the system";

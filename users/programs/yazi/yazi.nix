@@ -8,22 +8,33 @@
 
 let
   bashZshShellWrapper = import ./shellWrapper.nix {
-    inherit pkgs;
     wrapperName = config.yazi.shellWrapperName;
   };
 
-  shellExtras = lib.mkMerge [
-    (lib.mkIf config.yazi.enableShellWrapper {
-      home.file.".bashrc".text = "${bashZshShellWrapper}";
-    })
-    (lib.mkIf config.yazi.enableCommandAlias {
-      home.file.".bashrc".text = ''
-        ${config.yazi.commandAlias}() {
-          yazi "$@"
-        }
-      '';
-    })
-  ];
+  # The wrappers are plain bash/zsh functions, so the same text goes into both shells.
+  # programs.zsh is only enabled on darwin; on Linux its initContent is never written.
+  shellInit = lib.concatStringsSep "\n" (
+    lib.optional config.yazi.enableShellWrapper bashZshShellWrapper
+    ++ lib.optional config.yazi.enableCommandAlias ''
+      ${config.yazi.commandAlias}() {
+        yazi "$@"
+      }
+    ''
+  );
+
+  shellExtras = {
+    programs.bash.initExtra = shellInit;
+    programs.zsh.initContent = shellInit;
+
+    assertions = [
+      {
+        assertion =
+          !(config.yazi.enableShellWrapper || config.yazi.enableCommandAlias)
+          || !(config.programs.fish.enable || config.programs.nushell.enable);
+        message = "yazi: the shell wrapper and command alias only support bash and zsh; fish and nushell would get neither.";
+      }
+    ];
+  };
 in
 {
   options = {
@@ -47,7 +58,7 @@ in
     yazi.configFilePath = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
-      example = ../../../dotfiles/.config/yazi/yazi.toml;
+      example = ../../../dotfiles/common/.config/yazi/yazi.toml;
       description = "Path to a yazi.toml. If null, no config is deployed and yazi's defaults apply.";
     };
   };
@@ -65,7 +76,9 @@ in
       (lib.mkIf (!config.yazi.bleedingEdge) {
         programs.yazi = {
           enable = true;
-          enableBashIntegration = config.yazi.enableShellWrapper;
+          # The wrapper from ./bashZshShellWrapper is used instead, also with bleedingEdge
+          enableBashIntegration = false;
+          enableZshIntegration = false;
           settings = lib.mkIf (config.yazi.configFilePath != null) (
             builtins.fromTOML (builtins.readFile config.yazi.configFilePath)
           );
