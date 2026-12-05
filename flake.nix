@@ -61,9 +61,11 @@
             inputs.agenix.homeManagerModules.default
           ];
 
-          # Optionally use extraSpecialArgs
-          # to pass through arguments to home.nix
-          extraSpecialArgs = { inherit inputs; };
+          extraSpecialArgs = {
+            inherit inputs;
+            # "linux" or "darwin". A special arg, not derived from pkgs, so modules can use it in imports
+            platform = if (lib.systems.elaborate system).isDarwin then "darwin" else "linux";
+          };
         };
     in
     {

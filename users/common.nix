@@ -5,19 +5,16 @@
   lib,
   pkgs,
   inputs,
+  platform,
   ...
 }:
-let
-  platform = if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
-in
 {
   imports = [
     ../vars.nix
     ../unfree.nix
     ./programs/yazi/yazi.nix
     ./programs/direnv/direnv.nix
-    ./linux.nix
-    ./darwin.nix
+    ./${platform}.nix
   ];
 
   yazi = {
