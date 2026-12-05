@@ -188,6 +188,7 @@ in
     gh
     git-lfs
     tmux
+    bun
 
     # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
     # Leave the editors' nixd settings unset, they would replace these.
