@@ -15,6 +15,39 @@
 
     programs.ghostty.enableZshIntegration = true;
 
+    # Formerly from Homebrew, cargo and npm. Project toolchains go in each project's devshell.
+    home.packages = with pkgs; [
+      act # run GitHub Actions workflows locally, in containers
+      aria2
+      btop
+      dust # disk space usage as a tree sorted by size
+      ent # measures how random a file's bytes are, to detect compressed/encrypted files
+      exiftool
+      f3 # checks USB sticks and SD cards for fake capacity
+      fastfetch
+      fd # faster, simpler find command
+      ffmpeg
+      kondo # deletes build leftovers (node_modules, target/) inside projects
+      lazydocker
+      mysql84 # client for MySQL databases; nixpkgs has no client-only package
+      postgresql_18 # psql
+      pandoc
+      picotool
+      qemu
+      ripgrep
+      rsync
+      rustscan # fast port scanner
+      smartmontools
+      spicetify-cli
+      typos
+      typst
+      wget
+      codex
+
+      aerospace
+      vscodium
+    ];
+
     home.file = {
       # Without XDG_CONFIG_HOME, lazygit on macOS reads its config from Application Support
       "Library/Application Support/lazygit/config.yml".source =
