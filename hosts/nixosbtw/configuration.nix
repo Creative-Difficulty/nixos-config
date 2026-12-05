@@ -149,14 +149,8 @@
     kitty
   ];
 
-  programs.git = {
-    enable = true;
-    config = {
-      init = {
-        defaultBranch = "main";
-      };
-    };
-  };
+  # Installs git; its settings live in dotfiles/common/.config/git/config
+  programs.git.enable = true;
 
   services.openssh = {
     enable = true;

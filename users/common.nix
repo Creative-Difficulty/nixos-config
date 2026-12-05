@@ -100,8 +100,6 @@
       github_key = "${config.age.secrets.alex_github_ssh_key.path}";
     };
 
-    ".gitconfig".source = ../dotfiles/common/.gitconfig;
-
     ".claude/CLAUDE.md".source = ../dotfiles/common/.claude/CLAUDE.md;
 
     # dotfiles/common/.config merged with dotfiles/<platform>/.config
