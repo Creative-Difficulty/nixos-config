@@ -10,7 +10,6 @@
     programs.zsh = {
       enable = true;
       package = null;
-      profileExtra = builtins.readFile ../dotfiles/darwin/.zprofile;
       initContent = builtins.readFile ../dotfiles/darwin/.zshrc;
     };
 

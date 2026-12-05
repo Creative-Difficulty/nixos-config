@@ -150,11 +150,6 @@ in
       config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/common/.config/zed/settings.json";
   };
 
-  # Shared by bash and zsh; HM writes them into each enabled shell's config
-  home.shellAliases = {
-    bun = "bun --bun";
-  };
-
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a
   # shell provided by Home Manager. If you don't want to manage your shell
