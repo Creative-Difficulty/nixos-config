@@ -33,8 +33,6 @@
     ../../vars.nix
     ./vars.nix
 
-    ../../unfree.nix
-
     ../../lints.nix
 
     ./disko/1ssd_ext4_400gb.nix

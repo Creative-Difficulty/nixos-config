@@ -86,10 +86,9 @@
       devShells.x86_64-linux.stress =
         let
           system = "x86_64-linux";
-          # unfree.nix is a NixOS module and doesn't apply here
           stressPkgs = import nixpkgs {
             inherit system;
-            config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "furmark";
+            config.allowUnfreePackages = [ "furmark" ];
           };
         in
         stressPkgs.mkShell {

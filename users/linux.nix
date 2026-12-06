@@ -6,7 +6,7 @@
   ...
 }:
 {
-  unfree.allowed = [
+  nixpkgs.config.allowUnfreePackages = [
     "slack"
     "obsidian"
   ];

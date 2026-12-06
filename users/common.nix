@@ -10,7 +10,6 @@
 {
   imports = [
     ../vars.nix
-    ../unfree.nix
     ./programs/yazi/yazi.nix
     ./programs/direnv/direnv.nix
   ];
