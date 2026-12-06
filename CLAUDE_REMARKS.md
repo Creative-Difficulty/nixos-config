@@ -19,3 +19,21 @@ Sources:
 - [Hyprland v0.42.0 release notes](https://github.com/hyprwm/Hyprland/releases/tag/v0.42.0): "Wlroots has been dropped, and is no longer a dependency of Hyprland."
 - [Hyprland Wiki: Variables](https://wiki.hypr.land/Configuring/Basics/Variables/), section `cursor`, `no_hardware_cursors`
 - [Hyprland Wiki: Environment variables](https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/) (only `HYPR*` / `AQ_*` are listed)
+
+## Shells: Home Manager generates the rc files on purpose
+
+*2026-12-06*
+
+- `dotfiles/common/.claude/CLAUDE.md` says to use `programs.<prog>` "never to generate a config file". Shells are the deliberate exception: `programs.bash` (Linux) and `programs.zsh` (macOS) generate `.bashrc`, `.profile`, `.bash_profile`, `.zshrc`, `.zshenv` and `.zprofile`.
+- **Why:** other modules hook into the shell, and none of these hooks can be a package wrapper, because they change the running shell (its directory, environment or functions):
+  - session variables: sourcing `hm-session-vars.sh`, which only exists with Home Manager
+  - completions: the Nix profile's completion folders on zsh's `fpath`
+  - direnv: `direnv hook`, from `enable*Integration` in `users/programs/direnv/direnv.nix`
+  - yazi: the `yy` cd-on-exit function and the `y` alias, from `users/programs/yazi/yazi.nix`
+  - Ghostty: its shell integration (Ghostty would also inject it by itself)
+- **My own part is still a real file:** `dotfiles/linux/.bashrc` (read through `bashrcExtra`) and `dotfiles/darwin/.zshrc` (read through `initContent`).
+- **Rejected alternative:** linking the rc files as plain dotfiles and writing these hooks into them by hand. That breaks the CLAUDE.md rule that shell glue for one tool never goes into `dotfiles/.bashrc`. The files still wouldn't work without Nix, and the direnv and yazi modules' shell options would stop doing anything.
+- The CLAUDE.md rule itself was left unchanged.
+
+Sources:
+- [Home Manager options](https://nix-community.github.io/home-manager/options.xhtml): `programs.bash.bashrcExtra`, `programs.zsh.initContent`, `home.shell.enableShellIntegration`
