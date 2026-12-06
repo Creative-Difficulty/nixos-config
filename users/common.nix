@@ -88,11 +88,16 @@
       path = "${config.vars.homeDirectory}/keys/alex_nixosbtw_ssh";
       enable = config.vars.masterAgeDecryptionKeyPath != null;
     };
+    secrets.alex_github_passwordless = {
+      file = ./secrets/alex_github_passwordless.age;
+      path = "${config.vars.homeDirectory}/keys/alex_github_passwordless";
+      enable = config.vars.masterAgeDecryptionKeyPath != null;
+    };
   };
 
   home.file = {
     ".ssh/config".source = pkgs.replaceVars ../dotfiles/common/.ssh/config {
-      github_key = "${config.age.secrets.alex_github_ssh_key.path}";
+      github_key = "${config.age.secrets.alex_github_passwordless.path}";
       nixosbtw_key = "${config.age.secrets.alex_nixosbtw_ssh.path}";
     };
 

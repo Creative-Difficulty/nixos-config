@@ -5,4 +5,5 @@ in
 {
   "alex_github_1.age".publicKeys = users;
   "alex_nixosbtw_ssh.age".publicKeys = users;
+  "alex_github_passwordless.age".publicKeys = users;
 }
