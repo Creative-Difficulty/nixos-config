@@ -16,14 +16,6 @@
     ./programs/direnv/direnv.nix
   ];
 
-  yazi = {
-    enable = true;
-    bleedingEdge = false;
-    enableCommandAlias = true;
-    enableShellWrapper = true;
-    # yazi.toml is deployed through the recursive .config link below
-  };
-
   # No enable*Integration needed: Home Manager turns on shell integration for the shells it manages by
   # default, and Ghostty injects its own into bash and zsh when it starts them
   programs.ghostty = {
