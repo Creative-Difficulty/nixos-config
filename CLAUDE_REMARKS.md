@@ -29,7 +29,7 @@ Sources:
   - session variables: sourcing `hm-session-vars.sh`, which only exists with Home Manager
   - completions: the Nix profile's completion folders on zsh's `fpath`
   - direnv: `direnv hook`, from `enable*Integration` in `users/programs/direnv/direnv.nix`
-  - yazi: the `yy` cd-on-exit function, from `users/programs/yazi/yazi.nix`
+  - yazi: the `yy` cd-on-exit function, from Home Manager's `programs.yazi` (turned on in `users/programs/yazi/yazi.nix`)
   - Ghostty: its shell integration (Ghostty would also inject it by itself)
 - **My own part is still a real file:** `dotfiles/linux/.bashrc` (read through `bashrcExtra`) and `dotfiles/darwin/.zshrc` (read through `initContent`).
 - **Rejected alternative:** linking the rc files as plain dotfiles and writing these hooks into them by hand. That breaks the CLAUDE.md rule that shell glue for one tool never goes into `dotfiles/.bashrc`. The files still wouldn't work without Nix, and the direnv and yazi modules' shell options would stop doing anything.

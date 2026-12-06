@@ -148,7 +148,8 @@
     kitty
   ];
 
-  # Installs git; its settings live in dotfiles/common/.config/git/config
+  # System-wide git, so root has it too (alex also gets git from Home Manager).
+  # dotfiles/common/.config/git/config only applies to alex.
   programs.git.enable = true;
 
   services.openssh = {
