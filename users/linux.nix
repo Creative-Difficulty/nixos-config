@@ -1,7 +1,6 @@
 # Linux-only part of the Home Manager configuration (Hyprland desktop on NixOS)
 {
   config,
-  lib,
   pkgs,
   inputs,
   ...
@@ -25,20 +24,6 @@
 
   # Ghostty daemon (?) for faster window launches
   programs.ghostty.systemd.enable = true;
-
-  # systemd 262 refuses Ghostty 1.3.1's notify-reload unit (ghostty-org/ghostty#14398); guard drops it once Ghostty > 1.3.1
-  xdg.configFile."systemd/user/app-com.mitchellh.ghostty.service.d/type-dbus.conf" =
-    lib.mkIf
-      (
-        config.programs.ghostty.systemd.enable
-        && lib.versionOlder config.programs.ghostty.package.version "1.3.2"
-      )
-      {
-        text = ''
-          [Service]
-          Type=dbus
-        '';
-      };
 
   # Note: Hyprland has to be enabled from the system module, home-manager just manages the configuration file
   programs.eww.enable = true;
