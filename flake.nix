@@ -67,13 +67,13 @@
           };
         };
 
-        # nh reads macOS's LocalHostName (`scutil --get LocalHostName`), not `hostname`
-        "alexeschanz@mbp-alex-local" = home-manager.lib.homeManagerConfiguration {
+        # nh looks up "$USER@<LocalHostName>" on macOS (`scutil --get LocalHostName`, no ".local"), case-sensitively
+        "alexeschanz@MBP-Alex" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.aarch64-darwin;
           modules = [
             ./users/common.nix
             ./users/darwin.nix
-            ./hosts/mbp-alex-local/vars.nix
+            ./hosts/mbp-alex/vars.nix
             inputs.agenix.homeManagerModules.default
           ];
           extraSpecialArgs = {
