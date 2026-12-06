@@ -1,6 +1,6 @@
 # Working with me
 
-Standing rules go in this file (`~/nixos-config/dotfiles/.claude/CLAUDE.md`), not in memory. Memory is only for project state. When a new rule conflicts with one here, replace the old one instead of adding next to it.
+Standing rules go in this file (`~/nixos-config/dotfiles/common/.claude/CLAUDE.md`), not in memory. Memory is only for project state. When a new rule conflicts with one here, replace the old one instead of adding next to it.
 
 ## Communication
 

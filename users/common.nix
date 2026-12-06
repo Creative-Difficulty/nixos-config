@@ -6,6 +6,7 @@
   pkgs,
   inputs,
   platform,
+  isNixOS,
   ...
 }:
 {
@@ -25,16 +26,11 @@
     # yazi.toml is deployed through the recursive .config link below
   };
 
-  programs.librewolf = {
-    enable = false;
-  };
-
+  # No enable*Integration needed: Home Manager turns on shell integration for the shells it manages by
+  # default, and Ghostty injects its own into bash and zsh when it starts them
   programs.ghostty = {
     enable = true;
-    package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
-
-    # Bash on both; zsh integration is enabled in ./darwin.nix
-    enableBashIntegration = true;
+    package = if platform == "darwin" then pkgs.ghostty-bin else pkgs.ghostty;
   };
 
   # Home Manager needs a bit of information about you and the paths it should manage.
@@ -101,6 +97,7 @@
     };
 
     ".claude/CLAUDE.md".source = ../dotfiles/common/.claude/CLAUDE.md;
+    ".claude/statusline-command.sh".source = ../dotfiles/common/.claude/statusline-command.sh;
 
     # dotfiles/common/.config merged with dotfiles/<platform>/.config
     ".config/" = {
@@ -157,6 +154,61 @@
     EDITOR = "nvim";
   };
 
+  home.packages =
+    with pkgs;
+    [
+      neovim
+      tree
+      lazygit
+      gh
+      git-lfs
+      tmux
+      bun
+      jq # used by the Claude Code status line script
+      cloc
+      erdtree
+
+      # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
+      # Leave the editors' nixd settings unset, they would replace these.
+      # nixd only starts option completion at launch for --nixos-options-expr (--config doesn't), so the
+      # Home Manager options are merged into that one set. Each machine has its own system, so the Home
+      # Manager config is picked by it. nixosbtw's options are offered on every machine, so its config
+      # can be edited from the Mac too; evaluating them doesn't build anything for Linux.
+      (
+        let
+          flake = ''(builtins.getFlake "${config.vars.flakeDirectory}")'';
+          homeOptions = ''(builtins.head (builtins.filter (c: c.pkgs.stdenv.hostPlatform.system == "${pkgs.stdenv.hostPlatform.system}") (builtins.attrValues ${flake}.homeConfigurations))).options'';
+          nixosOptions = "${flake}.nixosConfigurations.nixosbtw.options";
+          options = "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${nixosOptions} ${homeOptions}";
+        in
+        pkgs.symlinkJoin {
+          inherit (pkgs.nixd) name meta;
+          paths = [ pkgs.nixd ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            wrapProgram $out/bin/nixd \
+              --add-flag ${lib.escapeShellArg "--nixpkgs-expr=import ${flake}.inputs.nixpkgs { }"} \
+              --add-flag ${lib.escapeShellArg "--nixos-options-expr=${options}"}
+          '';
+        }
+      )
+
+      inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+    ]
+    # The NixOS configuration installs these system-wide (hosts/<host>/configuration.nix)
+    ++ lib.optionals (!isNixOS) (
+      with pkgs;
+      [
+        git # settings live in dotfiles/common/.config/git
+        btop
+        fastfetch
+        rsync # NixOS installs it by default; macOS only ships openrsync
+      ]
+    );
+
+  # Let Home Manager install and manage itself.
+  programs.home-manager.enable = true;
+
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
   # introduces backwards incompatible changes.
@@ -165,67 +217,4 @@
   # want to update the value, then make sure to first check the Home Manager
   # release notes.
   home.stateVersion = "24.11"; # Please read the comment before changing.
-
-  # The home.packages option allows you to install Nix packages into your
-  # environment.
-  home.packages = with pkgs; [
-    neovim
-    tree
-    lazygit
-    gh
-    git-lfs
-    tmux
-    bun
-
-    # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
-    # Leave the editors' nixd settings unset, they would replace these.
-    # nixd only starts option completion at launch for --nixos-options-expr (--config doesn't), so the
-    # Home Manager options are merged into that one set. Each machine has its own system, so the configs
-    # are picked by it.
-    (
-      let
-        flake = ''(builtins.getFlake "${config.vars.flakeDirectory}")'';
-        forThisSystem =
-          outputs:
-          ''(builtins.head (builtins.filter (c: c.pkgs.stdenv.hostPlatform.system == "${pkgs.stdenv.hostPlatform.system}") (builtins.attrValues ${flake}.${outputs})))'';
-        homeOptions = "${forThisSystem "homeConfigurations"}.options";
-        options =
-          if pkgs.stdenv.hostPlatform.isLinux then
-            "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${forThisSystem "nixosConfigurations"}.options ${homeOptions}"
-          else
-            homeOptions;
-      in
-      pkgs.symlinkJoin {
-        inherit (pkgs.nixd) name meta;
-        paths = [ pkgs.nixd ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        postBuild = ''
-          wrapProgram $out/bin/nixd \
-            --add-flag ${lib.escapeShellArg "--nixpkgs-expr=import ${flake}.inputs.nixpkgs { }"} \
-            --add-flag ${lib.escapeShellArg "--nixos-options-expr=${options}"}
-        '';
-      }
-    )
-    jq # used by the Claude Code status line script
-    cloc
-    erdtree
-
-    inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-
-    # # It is sometimes useful to fine-tune packages, for example, by applying
-    # # overrides. You can do that directly here, just don't forget the
-    # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
-    # # fonts?
-    # (pkgs.nerdfonts.override { fonts = [ "FantasqueSansMono" ]; })
-
-    # # You can also create simple shell scripts directly inside your
-    # # configuration. For example, this adds a command 'my-hello' to your
-    # # environment:
-    # (pkgs.writeShellScriptBin "my-hello" ''
-    #   echo "Hello, ${config.home.username}!"
-    # '')
-  ];
-
-  # Let Home Manager install and manage itself.
-  programs.home-manager.enable = true;
 }

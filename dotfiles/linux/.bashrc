@@ -1,4 +1,5 @@
-# https://nix-community.github.io/home-manager/faq/session-variables.html#why-are-the-session-variables-not-set
+# Home Manager manages bash but loads its session variables only in ~/.profile (login shells), so load them here too.
+# zsh doesn't need this: Home Manager loads them in ~/.zshenv, which every zsh reads.
 . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 
 # nix develop sources this before exporting its env, so the tag is expanded at prompt time

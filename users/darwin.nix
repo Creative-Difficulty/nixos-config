@@ -1,28 +1,26 @@
 # macOS-only part of the Home Manager configuration (standalone Home Manager, no nix-darwin yet)
 {
   pkgs,
+  inputs,
   ...
 }:
 {
-  # Login shell is macOS's /bin/zsh, so HM only writes its dotfiles and installs no zsh
+  # Home Manager manages zsh, macOS's login shell, and loads the session variables in ~/.zshenv itself.
+  # package = null: macOS provides /bin/zsh, so Home Manager only writes its dotfiles.
   programs.zsh = {
     enable = true;
     package = null;
     initContent = builtins.readFile ../dotfiles/darwin/.zshrc;
   };
 
-  programs.ghostty.enableZshIntegration = true;
-
   # Formerly from Homebrew, cargo and npm. Project toolchains go in each project's devshell.
   home.packages = with pkgs; [
     act # run GitHub Actions workflows locally, in containers
-    aria2
-    btop
+    aria2 # downloads files over several connections at once;
     dust # disk space usage as a tree sorted by size
     ent # measures how random a file's bytes are, to detect compressed/encrypted files
     exiftool
     f3 # checks USB sticks and SD cards for fake capacity
-    fastfetch
     fd # faster, simpler find command
     ffmpeg
     kondo # deletes build leftovers (node_modules, target/) inside projects
@@ -33,17 +31,19 @@
     picotool
     qemu
     ripgrep
-    rsync
     rustscan # fast port scanner
     smartmontools
-    spicetify-cli
+    spicetify-cli # TODO: Add spotify too
     typos
     typst
     wget
     codex
 
     aerospace
-    vscodium
+
+    # Left unmodified: writing policies into the app would break its signature. They're set through
+    # its defaults domain below instead.
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   home.file = {

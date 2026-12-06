@@ -40,34 +40,6 @@
       home-manager,
       ...
     }@inputs:
-    let
-      lib = nixpkgs.lib;
-
-      systems = [
-        "x86_64-linux"
-        "aarch64-darwin"
-      ];
-      forAllSystems = lib.genAttrs systems;
-
-      # Standalone Home Manager per machine. `nh home` and `home-manager switch` pick
-      # homeConfigurations."$USER@<hostname>" on their own.
-      mkHome =
-        { system, hostVars }:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
-          modules = [
-            ./users/common.nix
-            hostVars
-            inputs.agenix.homeManagerModules.default
-          ];
-
-          extraSpecialArgs = {
-            inherit inputs;
-            # "linux" or "darwin". A special arg, not derived from pkgs, so modules can use it in imports
-            platform = if (lib.systems.elaborate system).isDarwin then "darwin" else "linux";
-          };
-        };
-    in
     {
       nixosConfigurations = {
         nixosbtw = nixpkgs.lib.nixosSystem {
@@ -77,22 +49,42 @@
           modules = [
             ./hosts/nixosbtw/configuration.nix
           ];
-        }; # nixosbtw
-      }; # nixosconfigurations
-
-      homeConfigurations = {
-        "alex@nixosbtw" = mkHome {
-          system = "x86_64-linux";
-          hostVars = ./hosts/nixosbtw/vars.nix;
-        };
-        # nh reads macOS's LocalHostName (`scutil --get LocalHostName`), not `hostname`
-        "alexeschanz@mbp-alex-local" = mkHome {
-          system = "aarch64-darwin";
-          hostVars = ./hosts/mbp-alex-local/vars.nix;
         };
       };
 
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+      homeConfigurations = {
+        "alex@nixosbtw" = home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          modules = [
+            ./users/common.nix
+            ./hosts/nixosbtw/vars.nix
+            inputs.agenix.homeManagerModules.default
+          ];
+          extraSpecialArgs = {
+            inherit inputs;
+            platform = "linux";
+            isNixOS = true;
+          };
+        };
+
+        # nh reads macOS's LocalHostName (`scutil --get LocalHostName`), not `hostname`
+        "alexeschanz@mbp-alex-local" = home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+          modules = [
+            ./users/common.nix
+            ./hosts/mbp-alex-local/vars.nix
+            inputs.agenix.homeManagerModules.default
+          ];
+          extraSpecialArgs = {
+            inherit inputs;
+            platform = "darwin";
+            isNixOS = false;
+          };
+        };
+      };
+
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+      formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt-tree;
 
       # FurMark and the Xwayland workaround are Linux-only
       devShells.x86_64-linux.stress =

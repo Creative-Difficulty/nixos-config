@@ -12,7 +12,8 @@
     "obsidian"
   ];
 
-  # Generates ~/.profile (sourced by greetd before the session starts), ~/.bash_profile and ~/.bashrc
+  # Home Manager manages bash: ~/.profile (sourced by greetd before the session starts), ~/.bash_profile and ~/.bashrc.
+  # Its ~/.bashrc doesn't load the session variables, so dotfiles/linux/.bashrc does; zsh doesn't need that.
   programs.bash = {
     enable = true;
     # NixOS already provides bash as the login shell; HM only writes its dotfiles
