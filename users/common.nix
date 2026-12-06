@@ -85,6 +85,9 @@
     };
   };
 
+  # Otherwise a file missing from the .config filter below is deployed unfilled without an error
+  home.fileOverlapResolution = "error";
+
   home.file = {
     ".ssh/config".source = ../dotfiles/common/.ssh/config;
 
