@@ -256,6 +256,7 @@
         btop
         fastfetch
         rsync # NixOS installs it by default; macOS only ships openrsync
+        inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
       ]
     );
 

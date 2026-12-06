@@ -138,7 +138,7 @@
 
   users.mutableUsers = false;
 
-  # users/common.nix leaves git, btop, fastfetch and rsync out of Home Manager on NixOS hosts
+  # users/common.nix leaves git, btop, fastfetch, rsync and agenix out of Home Manager on NixOS hosts
   environment.systemPackages = with pkgs; [
     # The Nano editor is installed by default
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
