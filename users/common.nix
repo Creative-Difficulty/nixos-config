@@ -77,7 +77,7 @@
     secretsDir = "${config.vars.homeDirectory}/agenix";
 
     # Always 'git add .' before rebuilding when adding a new secret as it won't be copied to the nix store (and won't be found by agenix) otherwise
-    secrets.alex_github_ssh_key = {
+    secrets.alex_github_1 = {
       file = ./secrets/alex_github_1.age;
       path = "${config.vars.homeDirectory}/keys/alex_github_1";
       # Hosts without the age key (vars.masterAgeDecryptionKeyPath = null) skip the secret

@@ -24,7 +24,6 @@ Standing rules go in this file (`~/nixos-config/dotfiles/common/.claude/CLAUDE.m
 - To undo a commit, drop it from history (rebase it out) instead of adding a revert commit. If it's already pushed, ask first.
 - Stage files by name, never `git add -A` or `git add .`.
 - Never create git worktrees inside a repo.
-- GitHub over SSH fails from your shell (the key needs a passphrase). Use HTTPS with `gh` as the credential helper, e.g. `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' clone https://…`, and keep `origin` on SSH.
 - Before opening a PR upstream, read CONTRIBUTING (especially any AI policy) and the PR template yourself. If AI contributions are banned, stop and tell me.
 
 ## Code comments
