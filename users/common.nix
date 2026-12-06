@@ -146,8 +146,14 @@
   };
 
   # Claude Code rewrites settings.json constantly, so each switch only merges in the keys that must match everywhere
-  home.activation.claudeCodeFixedSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-    lib.hm.generators.mkImpureConfigMerger {
+  home.activation.claudeCodeFixedSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    claudeSettings=${lib.escapeShellArg "${config.home.homeDirectory}/.claude/settings.json"}
+    # One "path = value" line per setting, so the log names what changed instead of diffing JSON brackets
+    claudeSettingsLines() {
+      ${lib.getExe pkgs.jaq} -r 'paths(scalars) as $p | "\($p | map(tostring) | join(".")) = \(getpath($p) | tojson)"' "$claudeSettings"
+    }
+    claudeSettingsBefore="$(claudeSettingsLines 2>/dev/null || true)"
+    ${lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
       format = "json";
       empty = "{}";
@@ -165,8 +171,21 @@
           else $b end;
         merge($dynamic; $static)
       '';
-    }
-  );
+    }}
+    # Only changed lines, so the rest of the file (tokens, env) stays out of the switch output
+    if [[ ! -v DRY_RUN ]]; then
+      if claudeSettingsChanges="$(${lib.getExe' pkgs.diffutils "diff"} --unchanged-line-format= \
+        --old-line-format='  - %L' --new-line-format='  + %L' \
+        <([[ -z "$claudeSettingsBefore" ]] || printf '%s\n' "$claudeSettingsBefore") <(claudeSettingsLines))"; then
+        noteEcho "Claude Code settings.json already contains settings.fixed.json"
+      else
+        noteEcho "Merged settings.fixed.json into Claude Code's settings.json:"
+        printf '%s\n' "$claudeSettingsChanges"
+      fi
+    fi
+    unset -f claudeSettingsLines
+    unset claudeSettings claudeSettingsBefore claudeSettingsChanges
+  '';
 
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a
