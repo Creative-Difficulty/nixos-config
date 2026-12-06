@@ -81,11 +81,13 @@
       # Always 'git add .' before rebuilding when adding a new secret as it won't be copied to the nix store (and won't be found by agenix) otherwise
       secrets.alex_github_ssh_key = {
         file = ./secrets/alex_github_1.age;
+        path = "${config.vars.homeDirectory}/keys/alex_github_1";
         # Hosts without the age key (vars.masterAgeDecryptionKeyPath = null) skip the secret
         enable = keyPath != null;
       };
       secrets.alex_nixosbtw_ssh = {
         file = ./secrets/alex_nixosbtw_ssh.age;
+        path = "${config.vars.homeDirectory}/keys/alex_nixosbtw_ssh";
         enable = keyPath != null;
       };
     };
@@ -94,6 +96,12 @@
     ".ssh/config".source = pkgs.replaceVars ../dotfiles/common/.ssh/config {
       github_key = "${config.age.secrets.alex_github_ssh_key.path}";
       nixosbtw_key = "${config.age.secrets.alex_nixosbtw_ssh.path}";
+    };
+
+    # File by file, so ~/keys stays a real folder that also holds the age key and agenix's private keys
+    keys = {
+      source = ../dotfiles/common/keys;
+      recursive = true;
     };
 
     ".claude/CLAUDE.md".source = ../dotfiles/common/.claude/CLAUDE.md;
