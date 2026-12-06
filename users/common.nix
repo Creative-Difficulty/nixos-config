@@ -88,10 +88,7 @@
   };
 
   home.file = {
-    ".ssh/config".source = pkgs.replaceVars ../dotfiles/common/.ssh/config {
-      github_key = "${config.age.secrets.alex_github_passwordless.path}";
-      nixosbtw_key = "${config.age.secrets.alex_nixosbtw_ssh.path}";
-    };
+    ".ssh/config".source = ../dotfiles/common/.ssh/config;
 
     # File by file, so ~/keys stays a real folder that also holds the age key and agenix's private keys
     keys = {
