@@ -5,7 +5,6 @@
   lib,
   pkgs,
   inputs,
-  isNixOS,
   ...
 }:
 {
@@ -196,58 +195,50 @@
     EDITOR = "nvim";
   };
 
-  home.packages =
-    with pkgs;
-    [
-      neovim
-      tree
-      lazygit
-      gh
-      git-lfs
-      tmux
-      bun
-      jq # used by the Claude Code status line script
-      cloc
-      erdtree
+  home.packages = with pkgs; [
+    neovim
+    tree
+    lazygit
+    gh
+    git-lfs
+    tmux
+    bun
+    jq # used by the Claude Code status line script
+    cloc
+    erdtree
+    git # settings live in dotfiles/common/.config/git
+    btop
+    fastfetch
+    rsync # macOS only ships openrsync
 
-      # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
-      # Leave the editors' nixd settings unset, they would replace these.
-      # nixd only starts option completion at launch for --nixos-options-expr (--config doesn't), so the
-      # Home Manager options are merged into that one set. Each machine has its own system, so the Home
-      # Manager config is picked by it. nixosbtw's options are offered on every machine, so its config
-      # can be edited from the Mac too; evaluating them doesn't build anything for Linux.
-      (
-        let
-          flake = ''(builtins.getFlake "${config.vars.flakeDirectory}")'';
-          homeOptions = ''(builtins.head (builtins.filter (c: c.pkgs.stdenv.hostPlatform.system == "${pkgs.stdenv.hostPlatform.system}") (builtins.attrValues ${flake}.homeConfigurations))).options'';
-          nixosOptions = "${flake}.nixosConfigurations.nixosbtw.options";
-          options = "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${nixosOptions} ${homeOptions}";
-        in
-        pkgs.symlinkJoin {
-          inherit (pkgs.nixd) name meta;
-          paths = [ pkgs.nixd ];
-          nativeBuildInputs = [ pkgs.makeWrapper ];
-          postBuild = ''
-            wrapProgram $out/bin/nixd \
-              --add-flag ${lib.escapeShellArg "--nixpkgs-expr=import ${flake}.inputs.nixpkgs { }"} \
-              --add-flag ${lib.escapeShellArg "--nixos-options-expr=${options}"}
-          '';
-        }
-      )
+    # nixd has no config file, so this host's nixpkgs and options are baked in for every editor.
+    # Leave the editors' nixd settings unset, they would replace these.
+    # nixd only starts option completion at launch for --nixos-options-expr (--config doesn't), so the
+    # Home Manager options are merged into that one set. Each machine has its own system, so the Home
+    # Manager config is picked by it. nixosbtw's options are offered on every machine, so its config
+    # can be edited from the Mac too; evaluating them doesn't build anything for Linux.
+    (
+      let
+        flake = ''(builtins.getFlake "${config.vars.flakeDirectory}")'';
+        homeOptions = ''(builtins.head (builtins.filter (c: c.pkgs.stdenv.hostPlatform.system == "${pkgs.stdenv.hostPlatform.system}") (builtins.attrValues ${flake}.homeConfigurations))).options'';
+        nixosOptions = "${flake}.nixosConfigurations.nixosbtw.options";
+        options = "${flake}.inputs.nixpkgs.lib.recursiveUpdateUntil (_: a: b: a._type or null == \"option\" || b._type or null == \"option\") ${nixosOptions} ${homeOptions}";
+      in
+      pkgs.symlinkJoin {
+        inherit (pkgs.nixd) name meta;
+        paths = [ pkgs.nixd ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/nixd \
+            --add-flag ${lib.escapeShellArg "--nixpkgs-expr=import ${flake}.inputs.nixpkgs { }"} \
+            --add-flag ${lib.escapeShellArg "--nixos-options-expr=${options}"}
+        '';
+      }
+    )
 
-      inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-    ]
-    # The NixOS configuration installs these system-wide (hosts/<host>/configuration.nix)
-    ++ lib.optionals (!isNixOS) (
-      with pkgs;
-      [
-        git # settings live in dotfiles/common/.config/git
-        btop
-        fastfetch
-        rsync # NixOS installs it by default; macOS only ships openrsync
-        inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
-      ]
-    );
+    inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;

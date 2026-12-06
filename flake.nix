@@ -61,7 +61,6 @@
           ];
           extraSpecialArgs = {
             inherit inputs;
-            isNixOS = true;
           };
         };
 
@@ -76,7 +75,6 @@
           ];
           extraSpecialArgs = {
             inherit inputs;
-            isNixOS = false;
           };
         };
       };
