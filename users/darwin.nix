@@ -39,8 +39,6 @@
     wget
     codex
 
-    aerospace
-
     # Left unmodified: writing policies into the app would break its signature. They're set through
     # its defaults domain below instead.
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -50,7 +48,6 @@
     # Without XDG_CONFIG_HOME, lazygit on macOS reads its config from Application Support
     "Library/Application Support/lazygit/config.yml".source =
       ../dotfiles/common/.config/lazygit/config.yml;
-    ".aerospace.toml".source = ../dotfiles/darwin/.aerospace.toml;
 
     # Zen on macOS keeps its profiles here instead of ~/.config/zen
     "Library/Application Support/Zen/profiles.ini".source = ../dotfiles/common/.config/zen/profiles.ini;
