@@ -134,6 +134,29 @@
       config.lib.file.mkOutOfStoreSymlink "${config.vars.flakeDirectory}/dotfiles/common/.config/zed/settings.json";
   };
 
+  # Claude Code rewrites settings.json constantly, so each switch only merges in the keys that must match everywhere
+  home.activation.claudeCodeFixedSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "json";
+      empty = "{}";
+      path = "${config.home.homeDirectory}/.claude/settings.json";
+      staticSettings = ../dotfiles/common/.claude/settings.fixed.json;
+
+      # Fixed keys win, so changing one in Claude Code (e.g. its theme) only lasts until the next switch.
+      # Removing a key or deny rule from settings.fixed.json leaves it on every machine, it must be deleted by hand.
+      jqOperation = ''
+        def merge($a; $b):
+          if ($a | type) == "object" and ($b | type) == "object" then
+            reduce ($b | keys[]) as $k ($a; .[$k] = merge($a[$k]; $b[$k]))
+          elif ($a | type) == "array" and ($b | type) == "array" then
+            $a + ($b - $a)
+          else $b end;
+        merge($dynamic; $static)
+      '';
+    }
+  );
+
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a
   # shell provided by Home Manager. If you don't want to manage your shell

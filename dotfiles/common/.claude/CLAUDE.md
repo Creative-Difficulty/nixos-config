@@ -19,7 +19,7 @@ Standing rules go in this file (`~/nixos-config/dotfiles/common/.claude/CLAUDE.m
 
 - Commit yourself once a change is finished and you're confident I agree with it; don't ask first. Use a conventional-commit subject and a short "why" body, and commit everything you changed, including TODO edits. When unsure whether I agree, leave it uncommitted and suggest the message.
 - Open the summary by saying whether you committed (with the hash) or left it uncommitted.
-- Trivial settings that change often (e.g. the Claude Code effort level or model in `settings.json`) never get their own commit. Fold them into whatever commit comes next.
+- Claude Code's `settings.json` isn't in the repo; each machine keeps its own. Only keys that must match everywhere go into `dotfiles/common/.claude/settings.fixed.json`, which every switch merges into it.
 - Never `git push`. Exceptions: in `~/Photostore`, `~/projects/saucysplat` and `~/documents/Projects/Homer`, commit and push every change without asking. Deploying (e.g. `splat-deploy`, GitHub Pages, Cloudflare) is separate: only when I ask.
 - To undo a commit, drop it from history (rebase it out) instead of adding a revert commit. If it's already pushed, ask first.
 - Stage files by name, never `git add -A` or `git add .`.
@@ -38,7 +38,7 @@ Standing rules go in this file (`~/nixos-config/dotfiles/common/.claude/CLAUDE.m
 - Never start a system or home build or switch; I may already be running one. Evals are fine.
 - Tools a task needs go in a devshell (flake `devShells`). Ad-hoc `nix shell` is second choice; global installs only if I ask.
 - Use bun instead of npm wherever possible: `bun install`, `bun add`, `bunx` instead of `npx`, `bun.lock` instead of `package-lock.json`.
-- `~/keys` (age master key) is off-limits: never read, list, glob or reference it, not even indirectly. Deny rules in `settings.json` guard it; don't work around them.
+- `~/keys` (age master key) is off-limits: never read, list, glob or reference it, not even indirectly. The deny rules from `settings.fixed.json` guard it; don't work around them.
 - You run as alex. The deny rules are a safeguard against accidents, not a defense against a hostile agent. Don't propose threat-model redesigns.
 - No backups by design: everything is reproducible from nixos-config or lives in other git repos. Tell me when you notice important data outside a git repo.
 
