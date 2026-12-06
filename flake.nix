@@ -57,12 +57,12 @@
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           modules = [
             ./users/common.nix
+            ./users/linux.nix
             ./hosts/nixosbtw/vars.nix
             inputs.agenix.homeManagerModules.default
           ];
           extraSpecialArgs = {
             inherit inputs;
-            platform = "linux";
             isNixOS = true;
           };
         };
@@ -72,12 +72,12 @@
           pkgs = nixpkgs.legacyPackages.aarch64-darwin;
           modules = [
             ./users/common.nix
+            ./users/darwin.nix
             ./hosts/mbp-alex-local/vars.nix
             inputs.agenix.homeManagerModules.default
           ];
           extraSpecialArgs = {
             inherit inputs;
-            platform = "darwin";
             isNixOS = false;
           };
         };

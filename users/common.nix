@@ -1,11 +1,10 @@
-# Home Manager configuration shared by all machines. OS-specific parts live in ./linux.nix and ./darwin.nix,
-# per-host values (user name, home directory, ...) in hosts/<host>/vars.nix.
+# Home Manager configuration shared by all machines. OS-specific parts live in ./linux.nix and ./darwin.nix
+# (picked per host in flake.nix), per-host values (user name, home directory, ...) in hosts/<host>/vars.nix.
 {
   config,
   lib,
   pkgs,
   inputs,
-  platform,
   isNixOS,
   ...
 }:
@@ -15,7 +14,6 @@
     ../unfree.nix
     ./programs/yazi/yazi.nix
     ./programs/direnv/direnv.nix
-    ./${platform}.nix
   ];
 
   yazi = {
@@ -30,7 +28,7 @@
   # default, and Ghostty injects its own into bash and zsh when it starts them
   programs.ghostty = {
     enable = true;
-    package = if platform == "darwin" then pkgs.ghostty-bin else pkgs.ghostty;
+    package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
   };
 
   # Home Manager needs a bit of information about you and the paths it should manage.
@@ -122,7 +120,7 @@
             (
               lib.filter builtins.pathExists [
                 ../dotfiles/common/.config
-                (../dotfiles + "/${platform}/.config")
+                (../dotfiles + "/${if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux"}/.config")
               ]
             );
       };
