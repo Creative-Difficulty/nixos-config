@@ -27,7 +27,6 @@
 
     masterAgeDecryptionKeyPath = lib.mkOption {
       description = "Age identity of the main user that decrypts the agenix secrets. null if the host has none yet, which disables the secrets there.";
-      default = "${config.vars.homeDirectory}/keys/${config.vars.mainUser}_secrets_1";
       type = lib.types.nullOr lib.types.path;
     };
 
