@@ -148,8 +148,7 @@
     kitty
   ];
 
-  # System-wide git, so root has it too (alex also gets git from Home Manager).
-  # dotfiles/common/.config/git/config only applies to alex.
+  # For root; alex's git and its config come from Home Manager
   programs.git.enable = true;
 
   services.openssh = {

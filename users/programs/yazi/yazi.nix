@@ -12,9 +12,7 @@
     shellWrapperName = "yy";
   };
 
-  # `y` starts yazi without changing the shell's directory on exit.
-  # Separate from programs.yazi.package: Home Manager applies programs.yazi.extraPackages through the
-  # package's .override, which a custom package wouldn't have.
+  # `y` runs yazi without cd-on-exit; kept out of programs.yazi.package so extraPackages still applies
   home.packages = [
     (pkgs.writeShellScriptBin "y" ''exec ${lib.getExe config.programs.yazi.finalPackage} "$@"'')
   ];
