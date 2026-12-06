@@ -43,7 +43,8 @@ fi
 if [ -n "$five_pct" ]; then
   seg=$(awk -v u="$five_pct" 'BEGIN{ r=100-u; if (r<0) r=0; printf "5h %.0f%% left", r }')
   if [ -n "$five_reset" ]; then
-    t=$(date -d "@$five_reset" +%H:%M 2>/dev/null)
+    # jq instead of `date -d @…`, which macOS's BSD date doesn't support
+    t=$(jq -rn --argjson s "${five_reset%.*}" '$s | strflocaltime("%H:%M")' 2>/dev/null)
     left=$(( ${five_reset%.*} - $(date +%s) ))
     [ "$left" -lt 0 ] && left=0
     if [ "$left" -ge 3600 ]; then
