@@ -3,8 +3,6 @@
   vars = {
     mainUser = "alexeschanz";
     homeDirectory = "/Users/alexeschanz";
-    # The age key isn't on the Mac yet. Once ~/keys/alex_secrets_1 is copied over, delete this line
-    # to fall back to the default path and enable the secrets.
-    masterAgeDecryptionKeyPath = null;
+    masterAgeDecryptionKeyPath = "/Users/alexeschanz/keys/alex_secrets_1";
   };
 }

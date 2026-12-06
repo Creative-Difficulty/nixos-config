@@ -32,6 +32,7 @@
 
     ../../vars.nix
     ./vars.nix
+
     ../../unfree.nix
 
     ../../lints.nix
@@ -172,7 +173,7 @@
     ignoreIP = [
       "127.0.0.1"
       "::1"
-      # Ignore MBPVonAlex
+      # Ignore MBP-Alex
       "192.168.0.111"
     ];
   };

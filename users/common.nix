@@ -83,15 +83,17 @@
         file = ./secrets/alex_github_1.age;
         # Hosts without the age key (vars.masterAgeDecryptionKeyPath = null) skip the secret
         enable = keyPath != null;
-        # TODO: Does this make any difference?
-        #      owner = "alex";
-        #      mode = "770";
+      };
+      secrets.alex_nixosbtw_ssh = {
+        file = ./secrets/alex_nixosbtw_ssh.age;
+        enable = keyPath != null;
       };
     };
 
   home.file = {
     ".ssh/config".source = pkgs.replaceVars ../dotfiles/common/.ssh/config {
       github_key = "${config.age.secrets.alex_github_ssh_key.path}";
+      nixosbtw_key = "${config.age.secrets.alex_nixosbtw_ssh.path}";
     };
 
     ".claude/CLAUDE.md".source = ../dotfiles/common/.claude/CLAUDE.md;
