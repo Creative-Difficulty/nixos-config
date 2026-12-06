@@ -66,31 +66,29 @@
     };
   };
 
-  age =
-    let
-      keyPath = config.vars.masterAgeDecryptionKeyPath;
-    in
-    {
-      identityPaths = lib.mkIf (keyPath != null) [ keyPath ];
+  age = {
+    identityPaths = lib.mkIf (config.vars.masterAgeDecryptionKeyPath != null) [
+      config.vars.masterAgeDecryptionKeyPath
+    ];
 
-      # Changed to this, because under home-manager you either have to manually expand the XDG_RUNTIME_DIR
-      # or set it to /run/user/... or set it to something in the home directory (basically somewhere where the user has write access)
-      # Tracking issue: https://github.com/ryantm/agenix/issues/300
-      secretsDir = "${config.vars.homeDirectory}/agenix";
+    # Changed to this, because under home-manager you either have to manually expand the XDG_RUNTIME_DIR
+    # or set it to /run/user/... or set it to something in the home directory (basically somewhere where the user has write access)
+    # Tracking issue: https://github.com/ryantm/agenix/issues/300
+    secretsDir = "${config.vars.homeDirectory}/agenix";
 
-      # Always 'git add .' before rebuilding when adding a new secret as it won't be copied to the nix store (and won't be found by agenix) otherwise
-      secrets.alex_github_ssh_key = {
-        file = ./secrets/alex_github_1.age;
-        path = "${config.vars.homeDirectory}/keys/alex_github_1";
-        # Hosts without the age key (vars.masterAgeDecryptionKeyPath = null) skip the secret
-        enable = keyPath != null;
-      };
-      secrets.alex_nixosbtw_ssh = {
-        file = ./secrets/alex_nixosbtw_ssh.age;
-        path = "${config.vars.homeDirectory}/keys/alex_nixosbtw_ssh";
-        enable = keyPath != null;
-      };
+    # Always 'git add .' before rebuilding when adding a new secret as it won't be copied to the nix store (and won't be found by agenix) otherwise
+    secrets.alex_github_ssh_key = {
+      file = ./secrets/alex_github_1.age;
+      path = "${config.vars.homeDirectory}/keys/alex_github_1";
+      # Hosts without the age key (vars.masterAgeDecryptionKeyPath = null) skip the secret
+      enable = config.vars.masterAgeDecryptionKeyPath != null;
     };
+    secrets.alex_nixosbtw_ssh = {
+      file = ./secrets/alex_nixosbtw_ssh.age;
+      path = "${config.vars.homeDirectory}/keys/alex_nixosbtw_ssh";
+      enable = config.vars.masterAgeDecryptionKeyPath != null;
+    };
+  };
 
   home.file = {
     ".ssh/config".source = pkgs.replaceVars ../dotfiles/common/.ssh/config {
