@@ -1,9 +1,5 @@
 { lib, config, ... }:
 {
-  imports = [
-    ../vars.nix
-  ];
-
   options = {
     audio.enable = lib.mkEnableOption "Whether to enable Audio";
     audio.server = lib.mkOption {

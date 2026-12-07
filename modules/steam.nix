@@ -17,7 +17,7 @@
       # localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
     };
 
-    unfree.allowed = [
+    nixpkgs.config.allowUnfreePackages = [
       "steam"
       "steam-original"
       "steam-unwrapped"

@@ -5,7 +5,7 @@
   };
 
   config = lib.mkIf config.nvidia.enable {
-    unfree.allowed = [
+    nixpkgs.config.allowUnfreePackages = [
       "nvidia-x11"
       "nvidia-kernel-modules"
       "nvidia-settings"

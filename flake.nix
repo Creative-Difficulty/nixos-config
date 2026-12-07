@@ -9,8 +9,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    yazi.url = "github:sxyazi/yazi";
-
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -40,65 +38,76 @@
       home-manager,
       ...
     }@inputs:
-    (
-      let
-        system = "x86_64-linux";
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-      {
-        nixosConfigurations = {
-          nixosbtw = nixpkgs.lib.nixosSystem {
-            inherit system;
-            # Give the configuration access to inputs of the flake and outputs
-            specialArgs = { inherit inputs; };
-            modules = [
-              ./hosts/nixosbtw/configuration.nix
-            ];
-          }; # nixosbtw
-        }; # nixosconfigurations
-        # Why is this alex and can't be config.vars.mainUser?
-        homeConfigurations."alex" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          # Specify your home configuration modules here, for example,
-          # the path to your home.nix.
+    {
+      nixosConfigurations = {
+        nixosbtw = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          # Give the configuration access to inputs of the flake and outputs
+          specialArgs = { inherit inputs; };
           modules = [
-            ./users/alex.nix
+            ./hosts/nixosbtw/configuration.nix
+          ];
+        };
+      };
+
+      homeConfigurations = {
+        "alex@nixosbtw" = home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          modules = [
+            ./users/common.nix
+            ./users/linux.nix
+            ./hosts/nixosbtw/vars.nix
             inputs.agenix.homeManagerModules.default
           ];
-
-          # Optionally use extraSpecialArgs
-          # to pass through arguments to home.nix
-          extraSpecialArgs = { inherit inputs; };
+          extraSpecialArgs = {
+            inherit inputs;
+          };
         };
 
-        formatter.${system} = pkgs.nixfmt-tree;
-
-        devShells.${system}.stress =
-          let
-            # unfree.nix is a NixOS module and doesn't apply here
-            stressPkgs = import nixpkgs {
-              inherit system;
-              config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "furmark";
-            };
-          in
-          stressPkgs.mkShell {
-            name = "stress";
-            packages = with stressPkgs; [
-              stress-ng
-              furmark
-              vulkan-tools
-              xrdb
-
-              (writeShellScriptBin "stress-cpu" ''
-                stress-ng --cpu 0 --vm 2 --vm-bytes 75% -t 15m "$@"
-              '')
-              (writeShellScriptBin "stress-gpu" ''
-                # FurMark segfaults under Xwayland if no X resources are set
-                xrdb -query | grep -q . || echo "Xft.dpi: 96" | xrdb -merge
-                furmark --demo furmark-vk --width 1920 --height 1080 --max-time 900 --no-score-box "$@"
-              '')
-            ];
+        # nh looks up "$USER@<LocalHostName>" on macOS (`scutil --get LocalHostName`, no ".local"), case-sensitively
+        "alexeschanz@MBP-Alex" = home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+          modules = [
+            ./users/common.nix
+            ./users/darwin.nix
+            ./hosts/mbp-alex/vars.nix
+            inputs.agenix.homeManagerModules.default
+          ];
+          extraSpecialArgs = {
+            inherit inputs;
           };
-      } # let ... in ...
-    );
+        };
+      };
+
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+      formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt-tree;
+
+      # FurMark and the Xwayland workaround are Linux-only
+      devShells.x86_64-linux.stress =
+        let
+          system = "x86_64-linux";
+          stressPkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfreePackages = [ "furmark" ];
+          };
+        in
+        stressPkgs.mkShell {
+          name = "stress";
+          packages = with stressPkgs; [
+            stress-ng
+            furmark
+            vulkan-tools
+            xrdb
+
+            (writeShellScriptBin "stress-cpu" ''
+              stress-ng --cpu 0 --vm 2 --vm-bytes 75% -t 15m "$@"
+            '')
+            (writeShellScriptBin "stress-gpu" ''
+              # FurMark segfaults under Xwayland if no X resources are set
+              xrdb -query | grep -q . || echo "Xft.dpi: 96" | xrdb -merge
+              furmark --demo furmark-vk --width 1920 --height 1080 --max-time 900 --no-score-box "$@"
+            '')
+          ];
+        };
+    };
 }

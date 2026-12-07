@@ -1,11 +1,9 @@
-{ pkgs, ... }:
 {
-  home.packages = [
-    pkgs.direnv
-    pkgs.nix-direnv
-  ];
-
-  home.file.".bashrc".text = ''
-    eval "$(direnv hook bash)"
-  '';
+  programs.direnv = {
+    enable = true;
+    enableBashIntegration = true;
+    # Only takes effect where programs.zsh is enabled (darwin)
+    enableZshIntegration = true;
+    nix-direnv.enable = true;
+  };
 }
